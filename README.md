@@ -1,6 +1,6 @@
 # nmos-cpp-registry (latest) — Docker image
 
-[![build-and-push](https://github.com/Gemini2350/nmos-cpp-registry/actions/workflows/docker.yml/badge.svg)](https://github.com/Gemini2350/nmos-cpp-registry/actions/workflows/docker.yml)
+[![build-and-push](https://github.com/chrisjlapp/nmos-cpp-registry/actions/workflows/docker.yml/badge.svg)](https://github.com/chrisjlapp/nmos-cpp-registry/actions/workflows/docker.yml)
 
 A self-contained Docker build of the **latest** [Sony nmos-cpp](https://github.com/sony/nmos-cpp)
 NMOS registry, bundled with the [nmos-js](https://github.com/sony/nmos-js) browser UI.
@@ -22,19 +22,39 @@ nmos-cpp no longer supports. Current nmos-cpp requires **Conan 2.20+** and
 | MQTT broker | **mosquitto** for IS-07 event transport, on `1883`, advertised via mDNS (`_nmos-mqtt._tcp`) |
 | Base | `ubuntu:24.04`, multi-stage → slim runtime |
 
-## Quick start (Docker Hub)
+## Quick start (GHCR)
 
 ```sh
 docker run -d --network host --restart unless-stopped \
-  --name nmos-cpp-registry gemini2350/nmos-cpp-registry:latest
+  --name nmos-cpp-registry ghcr.io/chrisjlapp/nmos-cpp-registry:latest
 ```
 
 Then open `http://<host>:8010/admin/`.
 
+## Publishing to GHCR
+
+The [`build-and-push`](.github/workflows/docker.yml) workflow publishes
+`ghcr.io/chrisjlapp/nmos-cpp-registry` using the repository's automatically
+generated `GITHUB_TOKEN`; no registry password secret is required. It publishes
+`latest` and a short commit SHA tag for pushes to `main`, and a version tag plus
+a short commit SHA tag for tags matching `v*`. Pull requests build the image but
+do not push it.
+
+To publish a release:
+
+```sh
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
+```
+
+The workflow can also be run manually from the repository's **Actions** tab.
+After the first push, set the package visibility under **Package settings** if
+the image should be publicly pullable.
+
 ## Build it yourself
 
 ```sh
-git clone https://github.com/Gemini2350/nmos-cpp-registry.git
+git clone https://github.com/chrisjlapp/nmos-cpp-registry.git
 cd nmos-cpp-registry
 docker build -t nmos-cpp-registry .
 # or: make build
